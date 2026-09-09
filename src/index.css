@@ -1,0 +1,91 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+/* ─── Design tokens ─────────────────────────────────────────────────────────── */
+:root {
+  --color-brand: 160 84% 39%;        /* emerald-600 hsl */
+  --color-brand-dark: 161 94% 30%;
+  --color-surface: 220 14% 10%;
+  --color-surface-2: 220 13% 14%;
+  --color-surface-3: 220 11% 18%;
+  --color-border: 220 10% 22%;
+  --color-text: 220 14% 96%;
+  --color-text-muted: 220 8% 60%;
+}
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-gray-950 text-gray-100 min-h-screen;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { @apply bg-gray-900; }
+  ::-webkit-scrollbar-thumb { @apply bg-gray-700 rounded-full; }
+  ::-webkit-scrollbar-thumb:hover { @apply bg-gray-600; }
+}
+
+@layer components {
+  /* ── Form helpers ──────────────────────────────────────────────────────── */
+  .form-label {
+    @apply block text-sm font-medium text-gray-300 mb-1.5;
+  }
+  .form-input {
+    @apply w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5
+           text-gray-100 text-sm placeholder-gray-500
+           focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent
+           transition-colors duration-150;
+  }
+  .form-input.error {
+    @apply border-red-500 focus:ring-red-500;
+  }
+  .form-error {
+    @apply mt-1 text-xs text-red-400;
+  }
+  .form-hint {
+    @apply mt-1 text-xs text-gray-500;
+  }
+
+  /* ── Status badges ─────────────────────────────────────────────────────── */
+  .badge-available   { @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-900/50 text-emerald-400 border border-emerald-800; }
+  .badge-accepted    { @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-900/50 text-blue-400 border border-blue-800; }
+  .badge-expired     { @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-800 text-gray-400 border border-gray-700; }
+  .badge-cancelled   { @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-900/50 text-red-400 border border-red-800; }
+  .badge-pickup      { @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-900/50 text-amber-400 border border-amber-800; }
+  .badge-collected   { @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-900/50 text-violet-400 border border-violet-800; }
+  .badge-delivered   { @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-900/50 text-teal-400 border border-teal-800; }
+
+  /* ── Score bar ─────────────────────────────────────────────────────────── */
+  .score-bar-track {
+    @apply w-full h-2 rounded-full bg-gray-700 overflow-hidden;
+  }
+  .score-bar-fill {
+    @apply h-full rounded-full transition-all duration-500;
+  }
+
+  /* ── Card ──────────────────────────────────────────────────────────────── */
+  .card {
+    @apply bg-gray-900 border border-gray-800 rounded-xl;
+  }
+  .card-hover {
+    @apply hover:border-gray-700 hover:bg-gray-850 transition-colors duration-150;
+  }
+
+  /* ── Demo banner ───────────────────────────────────────────────────────── */
+  .demo-banner {
+    @apply bg-amber-900/30 border-b border-amber-800/50 text-amber-300 text-xs
+           text-center py-1.5 px-4 font-medium;
+  }
+}
