@@ -193,17 +193,38 @@ Week 4 simulates a professional peer code review and architectural refactoring p
 
 ---
 
+## ⚡ Week 5 — Performance Evaluation & Production Deployment
+
+Week 5 evaluates empirical matching engine performance scaling, computational complexity, security boundaries, and Vercel/Supabase production deployment readiness.
+
+### Key Highlights & Performance Benchmarks:
+- **Performance Evaluation Suite:** `performance/matching-benchmark.ts` evaluates candidate dataset scaling from 10 to 5,000 recipient NGOs.
+- **Sub-Millisecond Engine Latency:** Processes 5,000 recipient NGOs in **2.51 milliseconds** ($0.50~\mu\text{s}$ per recipient).
+- **Vercel SPA Routing Configuration:** `vercel.json` rewrite configuration handles client-side routes (`/dashboard`, `/recommended-matches`, `/donations/:id`) on direct access or page refresh.
+- **Production Deployment & Rollback Strategy:** Documented in `docs/Week5_Deployment_Plan.md` and `docs/production-smoke-test.md`.
+
+### Benchmark Latency Summary:
+| Recipient Scale | Runs | Avg Latency | Latency / NGO | Throughput (ops/sec) |
+| :---: | :---: | :---: | :---: | :---: |
+| **10 NGOs** | 100 | 0.0385 ms | 3.85 µs | **26,001** |
+| **100 NGOs** | 100 | 0.0416 ms | 0.42 µs | **24,067** |
+| **1,000 NGOs** | 100 | 0.4722 ms | 0.47 µs | **2,118** |
+| **5,000 NGOs** | 100 | 2.5073 ms | 0.50 µs | **399** |
+
+---
+
 ## 📅 Internship Roadmap (Weeks 1–5)
 
 - [x] **Week 1:** Architecture Design & Requirements Specs
 - [x] **Week 2:** Mini Software Module (Surplus Posting & Matching Engine Implementation)
 - [x] **Week 3:** Software Testing & Debugging (Unit Testing, Debugging Report & Coverage >80%)
 - [x] **Week 4:** Code Review & Refactoring (Architecture Decoupling & Clean Code Standards)
-- [ ] **Week 5:** Production Deployment & Final Evaluation
+- [x] **Week 5:** Performance Evaluation & Production Deployment (Vercel & Supabase Ready)
 
 ---
 
 ## 📄 License
 MIT License. Built as part of the Software Engineering Internship.
+
 
 

@@ -1,0 +1,50 @@
+[
+  {
+    "datasetSize": 10,
+    "iterations": 100,
+    "totalTimeMs": 3.846,
+    "averageTimePerRunMs": 0.0385,
+    "averageTimePerRecipientUs": 3.846,
+    "opsPerSecond": 26001
+  },
+  {
+    "datasetSize": 50,
+    "iterations": 100,
+    "totalTimeMs": 13.986,
+    "averageTimePerRunMs": 0.1399,
+    "averageTimePerRecipientUs": 2.797,
+    "opsPerSecond": 7150
+  },
+  {
+    "datasetSize": 100,
+    "iterations": 100,
+    "totalTimeMs": 4.155,
+    "averageTimePerRunMs": 0.0416,
+    "averageTimePerRecipientUs": 0.416,
+    "opsPerSecond": 24067
+  },
+  {
+    "datasetSize": 500,
+    "iterations": 100,
+    "totalTimeMs": 23.012,
+    "averageTimePerRunMs": 0.2301,
+    "averageTimePerRecipientUs": 0.46,
+    "opsPerSecond": 4346
+  },
+  {
+    "datasetSize": 1000,
+    "iterations": 100,
+    "totalTimeMs": 47.222,
+    "averageTimePerRunMs": 0.4722,
+    "averageTimePerRecipientUs": 0.472,
+    "opsPerSecond": 2118
+  },
+  {
+    "datasetSize": 5000,
+    "iterations": 100,
+    "totalTimeMs": 250.732,
+    "averageTimePerRunMs": 2.5073,
+    "averageTimePerRecipientUs": 0.501,
+    "opsPerSecond": 399
+  }
+]
