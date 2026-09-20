@@ -4,7 +4,8 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'Replate_Week3_Submission', 'coverage', 'debugging'] },
+  { ignores: ['dist', 'node_modules', 'Replate_Week3_Submission', 'Replate_Week4_Submission', 'coverage', 'debugging'] },
+
 
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],

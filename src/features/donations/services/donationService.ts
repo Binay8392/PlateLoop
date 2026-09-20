@@ -17,6 +17,8 @@ import { donationSchema, type DonationFormData } from '../validation/donationSch
 import type { FoodListing, CreateDonationInput, UpdateDonationInput, ListingFilter } from '../types/donation';
 import { rankRecipients } from '../../matching/matchingEngine';
 import type { RankedMatch, FoodListingForMatching } from '../../matching/types';
+import { ValidationError } from '../../../lib/errors';
+
 
 export class DonationService {
   private readonly repository: DonationRepository;
@@ -62,8 +64,9 @@ export class DonationService {
     const result = donationSchema.safeParse(formData);
     if (!result.success) {
       const firstError = result.error.issues[0]?.message ?? 'Invalid donation data';
-      throw new Error(firstError);
+      throw new ValidationError(firstError);
     }
+
 
     const input: CreateDonationInput = result.data;
     return this.repository.createDonation(providerId, input);

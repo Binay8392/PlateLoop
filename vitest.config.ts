@@ -4,6 +4,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     globals: true,
+    include: ['tests/**/*.test.ts', 'debugging/**/*.test.ts'],
+    exclude: ['node_modules/**', 'dist/**', 'Replate_Week3_Submission/**', 'Replate_Week4_Submission/**'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
@@ -17,3 +19,4 @@ export default defineConfig({
     },
   },
 });
+

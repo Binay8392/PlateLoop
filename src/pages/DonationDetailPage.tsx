@@ -10,8 +10,9 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { DonationService } from '../features/donations/services/donationService';
+import { useDonations } from '../features/donations/hooks/useDonations';
 import { StatusBadge } from '../components/ui/Badge';
+
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { useToast } from '../components/ui/Toast';
@@ -29,41 +30,44 @@ export function DonationDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [updatingStatus, setUpdatingStatus] = useState<boolean>(false);
 
+  const { cancelDonation, acceptDonation, updateDonation } = useDonations();
+
   useEffect(() => {
     if (!id) return;
-    const service = new DonationService(repository);
     setIsLoading(true);
-    service
+    repository
       .getDonationById(id)
       .then((data) => {
         if (!data) setError('Donation listing not found.');
         else setListing(data);
       })
-      .catch((err) => setError(err.message))
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Failed to fetch details'))
       .finally(() => setIsLoading(false));
   }, [id, repository]);
 
   const handleStatusChange = async (newStatus: DonationStatus) => {
     if (!listing || !user) return;
     setUpdatingStatus(true);
-    const service = new DonationService(repository);
     try {
       let updated: FoodListing;
       if (newStatus === 'CANCELLED') {
-        updated = await service.cancelDonation(listing.id, user.id);
+        await cancelDonation(listing.id);
+        updated = { ...listing, status: 'CANCELLED' };
       } else if (newStatus === 'ACCEPTED') {
-        updated = await service.acceptDonation(listing.id, 'org-hope-kitchen');
+        updated = await acceptDonation(listing.id, 'org-hope-kitchen');
       } else {
-        updated = await service.updateDonation(listing.id, user.id, {});
+        updated = await updateDonation(listing.id, {});
       }
       setListing(updated);
       addToast(`Status updated to ${newStatus}`, 'success');
-    } catch (err: any) {
-      addToast(err.message || 'Failed to update status', 'error');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to update status';
+      addToast(msg, 'error');
     } finally {
       setUpdatingStatus(false);
     }
   };
+
 
   if (isLoading) {
     return (

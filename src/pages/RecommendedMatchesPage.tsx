@@ -10,20 +10,19 @@ import {
   Clock,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { DonationService } from '../features/donations/services/donationService';
-import { matchingEngine } from '../features/matching/matchingEngine';
+import { useDonations } from '../features/donations/hooks/useDonations';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { StatusBadge } from '../components/ui/Badge';
 import { useToast } from '../components/ui/Toast';
 import type { FoodListing } from '../features/donations/types/donation';
-import type { RankedMatch, FoodListingForMatching, RecipientOrganization } from '../features/matching/types';
-import { DEMO_ORGANISATIONS } from '../lib/mockData';
+import type { RankedMatch } from '../features/matching/types';
 
 export function RecommendedMatchesPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { repository } = useAuth();
+  const { acceptDonation, getMatches } = useDonations();
   const { addToast, ToastContainer } = useToast();
 
   const [listing, setListing] = useState<FoodListing | null>(null);
@@ -34,67 +33,38 @@ export function RecommendedMatchesPage() {
 
   useEffect(() => {
     if (!id) return;
-    const service = new DonationService(repository);
     setIsLoading(true);
 
-    service
+    repository
       .getDonationById(id)
-      .then((data) => {
+      .then(async (data) => {
         if (!data) {
           setError('Donation listing not found.');
           return;
         }
         setListing(data);
-
-        // Convert domain FoodListing to FoodListingForMatching
-        const matchingInput: FoodListingForMatching = {
-          id: data.id,
-          foodName: data.foodName,
-          category: data.category,
-          quantity: data.quantity,
-          unit: data.unit,
-          preparedAt: new Date(data.preparedAt),
-          pickupDeadline: new Date(data.pickupDeadline),
-          storageType: data.storageType,
-          latitude: data.latitude,
-          longitude: data.longitude,
-        };
-
-        // Convert demo recipients to RecipientOrganization[]
-        const candidateRecipients: RecipientOrganization[] = DEMO_ORGANISATIONS
-          .filter((org) => ['SHELTER', 'NGO', 'FOOD_BANK'].includes(org.type))
-          .map((org) => ({
-            id: org.id,
-            name: org.name,
-            type: org.type,
-            latitude: org.latitude,
-            longitude: org.longitude,
-            capacity: org.capacity,
-            verified: org.verified,
-          }));
-
-        // Run pure matching engine orchestrator
-        const result = matchingEngine.rankRecipients(matchingInput, candidateRecipients);
-        setMatches(result);
+        const rankedMatches = await getMatches(data);
+        setMatches(rankedMatches);
       })
-      .catch((err) => setError(err.message))
+      .catch((err: unknown) => {
+        setError(err instanceof Error ? err.message : 'Failed to load matching data');
+      })
       .finally(() => setIsLoading(false));
-  }, [id, repository]);
+  }, [id, repository, getMatches]);
 
   const handleAcceptDonation = async (orgId: string, orgName: string) => {
     if (!listing) return;
     setClaimingOrgId(orgId);
-    const service = new DonationService(repository);
     try {
-      const updated = await service.acceptDonation(listing.id, orgId);
+      const updated = await acceptDonation(listing.id, orgId);
       setListing(updated);
       addToast(`Listing successfully assigned to ${orgName}!`, 'success');
-    } catch (err: any) {
-      addToast(err.message || 'Failed to accept donation', 'error');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to accept donation';
+      addToast(msg, 'error');
     } finally {
       setClaimingOrgId(null);
     }
-
   };
 
   if (isLoading) {
