@@ -22,14 +22,15 @@ function ProtectedRoute({ children }: { children: React.JSX.Element }) {
 /** Dashboard redirect router — routes user based on active role */
 function RoleBasedDashboardRedirect() {
   const { currentUserRole } = useAuth();
-  if (currentUserRole === 'RECIPIENT_NGO') {
+  if (currentUserRole === 'RECIPIENT') {
     return <Navigate to="/recipient" replace />;
   }
-  if (currentUserRole === 'PLATFORM_ADMIN') {
+  if (currentUserRole === 'ADMIN') {
     return <Navigate to="/admin" replace />;
   }
   return <Navigate to="/dashboard" replace />;
 }
+
 
 export function AppContent() {
   return (

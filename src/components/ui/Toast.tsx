@@ -101,5 +101,17 @@ export function useToast() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  return { toasts, addToast, dismissToast };
+  const Component = useCallback(() => (
+    <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+  ), [toasts, dismissToast]);
+
+  return {
+    toasts,
+    addToast,
+    showToast: addToast,
+    dismissToast,
+    ToastContainer: Component,
+    ToastComponent: <ToastContainer toasts={toasts} onDismiss={dismissToast} />,
+  };
 }
+

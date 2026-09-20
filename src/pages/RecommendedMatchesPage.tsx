@@ -91,9 +91,10 @@ export function RecommendedMatchesPage() {
       addToast(`Listing successfully assigned to ${orgName}!`, 'success');
     } catch (err: any) {
       addToast(err.message || 'Failed to accept donation', 'error');
-    } fontally: {
+    } finally {
       setClaimingOrgId(null);
     }
+
   };
 
   if (isLoading) {

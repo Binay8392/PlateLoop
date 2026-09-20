@@ -190,4 +190,9 @@ export class MockDonationRepository implements DonationRepository {
   async getOrganisationById(id: string): Promise<Organisation | null> {
     return _organisations.find((o) => o.id === id) ?? null;
   }
+
+  resetMockData(): void {
+    resetMockStore();
+  }
 }
+

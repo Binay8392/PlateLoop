@@ -139,11 +139,44 @@ To connect Replate to a live PostgreSQL database:
 
 ---
 
+## 🧪 Week 3 — Software Testing & Debugging Exercise
+
+Week 3 focuses on comprehensive unit testing, controlled defect detection, debugging root cause analysis, refactoring, and verifying code quality.
+
+### Key Highlights:
+- **Testing Framework:** Vitest 3.2.7 + `@vitest/coverage-v8`
+- **Total Test Cases:** **63 automated test cases** across **8 test files**
+- **Core Matching Engine Coverage:** **98.75%** Statement Coverage
+- **Controlled Debugging Exercise:** **10 deliberate defects** created in `debugging/buggy/` and detected with **100% detection rate** by `debugging/buggy_runner.test.ts`.
+
+### Test Commands:
+```bash
+# Run complete test suite (63 tests)
+npx vitest run
+
+# Generate code coverage report (v8 provider)
+npx vitest run --coverage
+
+# Run controlled bug detection exercise
+npx vitest run debugging/buggy_runner.test.ts
+
+# Type-check TypeScript code
+npx tsc --noEmit
+
+# Run ESLint linter
+npx eslint .
+
+# Test production build bundle
+npm run build
+```
+
+---
+
 ## 📅 Internship Roadmap (Weeks 1–5)
 
 - [x] **Week 1:** Architecture Design & Requirements Specs
 - [x] **Week 2:** Mini Software Module (Surplus Posting & Matching Engine Implementation)
-- [ ] **Week 3:** Software Testing & Debugging (Integration, E2E, Edge Cases)
+- [x] **Week 3:** Software Testing & Debugging (Unit Testing, Debugging Report & Coverage >80%)
 - [ ] **Week 4:** Code Review & Refactoring (Performance & Security Hardening)
 - [ ] **Week 5:** Production Deployment & Final Evaluation
 
@@ -151,3 +184,4 @@ To connect Replate to a live PostgreSQL database:
 
 ## 📄 License
 MIT License. Built as part of the Software Engineering Internship.
+

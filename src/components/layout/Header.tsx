@@ -1,19 +1,22 @@
 import { useAuth } from '../../context/AuthContext';
-import { Database, UserCheck, Shield, Utensils } from 'lucide-react';
+import { Database } from 'lucide-react';
+
+
 
 export function Header() {
   const { user, isDemo, toggleDemoMode, currentUserRole } = useAuth();
 
   const getRoleBadge = () => {
     switch (currentUserRole) {
-      case 'FOOD_PROVIDER':
+      case 'PROVIDER':
         return <span className="text-xs bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded-full font-medium">Donor</span>;
-      case 'RECIPIENT_NGO':
+      case 'RECIPIENT':
         return <span className="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-medium">NGO Recipient</span>;
-      case 'PLATFORM_ADMIN':
+      case 'ADMIN':
         return <span className="text-xs bg-purple-500/10 text-purple-400 border border-purple-500/20 px-2 py-0.5 rounded-full font-medium">Admin</span>;
     }
   };
+
 
   return (
     <header className="h-16 border-b border-gray-800 bg-gray-900/60 backdrop-blur px-6 flex items-center justify-between shrink-0">
