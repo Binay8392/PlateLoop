@@ -24,12 +24,12 @@ export default function Workspace({id}:{id:string}){
  const refresh=useCallback(async()=>{
  const p=await checked(await db.from('profiles').select('*').eq('id',id).single())
  if(!p)throw Error('Profile missing. Contact your administrator.')
- const admin=p.role==='ADMIN'
+ const admin=p.role==='ADMIN';if(admin&&await checked(await db.rpc('my_role'))!=='ADMIN')throw Error('Administrator grant required')
  const read=async(table:string)=>await checked(await db.from(table).select('*').limit(500))??[]
- const [rows,alerts,orgs,users,reports,config,events]=await Promise.all([
+ const [rows,alerts,orgs,users,reports,config,audit,events]=await Promise.all([
  checked(await db.from('food_listings').select('*').order('created_at',{ascending:false}).order('id').range(page*50,page*50+49)),
- checked(await db.from('notifications').select('*').order('id',{ascending:false}).limit(100)),read('organizations'),admin?read('profiles'):[],admin?read('complaints'):[],admin?read('platform_settings'):[],admin?checked(await db.from('donation_status_history').select('*').order('id',{ascending:false}).limit(100)):[]])
- set({now:Date.now(),p,rows,alerts,orgs,users,reports,config,events})
+ checked(await db.from('notifications').select('*').order('id',{ascending:false}).limit(100)),read('organizations'),admin?read('profiles'):[],admin?read('complaints'):[],admin?read('platform_settings'):[],admin?read('audit_logs'):[],admin?checked(await db.from('donation_status_history').select('*').order('id',{ascending:false}).limit(100)):[]])
+ set({now:Date.now(),audit,p,rows,alerts,orgs,users,reports,config,events})
  },[id,page])
  useEffect(()=>{const load=()=>refresh().catch(e=>msg(e.message));load()
  const channel=db.channel('rescue').on('postgres_changes',{event:'*',schema:'public',table:'notifications'},load).on('postgres_changes',{event:'*',schema:'public',table:'food_listings'},load).subscribe()
@@ -58,7 +58,7 @@ export default function Workspace({id}:{id:string}){
  <article><h3>NGO verification</h3>{orgs.filter((o:Row)=>o.type==='NGO').map((o:Row)=><div key={o.id}>{o.name} · {o.address}<button onClick={()=>run(async()=>{await checked(await db.rpc('approve_ngo',{org:o.id,approved:!o.verified}))})}>{o.verified?'Revoke':'Approve'}</button></div>)}</article>
  <article><h3>Safety and feedback</h3>{data.reports.map((r:Row)=><p key={r.id}>{r.listing} · {r.detail} {r.resolved?'Resolved':<button onClick={()=>run(async()=>{await checked(await db.from('complaints').update({resolved:true}).eq('id',r.id))})}>Resolve</button>}</p>)}</article>
  <article><h3>Matching weights · total 100</h3><form onSubmit={e=>{e.preventDefault();const form=new FormData(e.currentTarget);run(async()=>{await checked(await db.from('platform_settings').update({weights:factors.map(k=>Number(form.get(k))),buffer_minutes:Number(form.get('buffer'))}).eq('id',true))})}}><div className="fields">{[...factors,'buffer'].map((k,i)=><label key={k}>{k==='buffer'?'Safety buffer (minutes)':k}<input type="number" required name={k} defaultValue={config[0]?.weights[i]??config[0]?.buffer_minutes}/></label>)}</div><button>Save settings</button></form></article>
- <article><h3>Latest transitions</h3>{data.events.map((r:Row)=><p key={r.id}>{r.created_at} · {r.listing} · {r.status} · {r.actor}</p>)}</article></>}
+ <article><h3>Announcements</h3><form onSubmit={e=>{e.preventDefault();const form=e.currentTarget;run(async()=>{await checked(await db.rpc('announce',{body:new FormData(form).get('body')}));form.reset()})}}><label>Message<input required name='body' maxLength={500}/></label><button>Notify members</button></form>{data.audit.map((a:Row)=><p key={a.id}>{a.created_at} · {a.actor} · {a.event} · {a.subject}</p>)}</article><article><h3>Latest transitions</h3>{data.events.map((r:Row)=><p key={r.id}>{r.created_at} · {r.listing} · {r.status} · {r.actor}</p>)}</article></>}
  {['Overview','History','Impact'].includes(current)&&<>
  <article><small>Filter this page</small><div className="fields">{['search','category','status','quantity','distance','expiry'].map((k,i)=>{
  const props={value:query[k]??'',onChange:(e:React.ChangeEvent<HTMLInputElement|HTMLSelectElement>)=>filter({...query,[k]:e.target.value})}

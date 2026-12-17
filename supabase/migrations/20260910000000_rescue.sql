@@ -146,6 +146,7 @@ declare d food_listings; target uuid:=coalesce(item,gen_random_uuid());
 begin
  if my_role() is distinct from 'PROVIDER' then raise exception 'Donor required'; end if;
  d:=jsonb_populate_record(null::food_listings,payload);
+ d.allergens:=array(select distinct lower(trim(x)) from unnest(d.allergens) x where trim(x)<>'');
  if not coalesce(d.declared and d.vegetarian is not null and d.unit in ('KG','SERVINGS') and d.quantity between 0.01 and 100000 and length(trim(d.food_name)) between 1 and 120 and length(trim(d.address)) between 3 and 500 and d.latitude is not null and d.longitude is not null and d.temperature between -100 and 150 and length(trim(d.packaging))>0 and cardinality(d.allergens)>0 and d.prepared_at<=now() and d.pickup_from>=d.prepared_at and d.pickup_deadline>greatest(d.pickup_from,now()) and d.pickup_deadline<now()+interval '1 year' and cardinality(d.photos)<=4,false)
  or exists(select from unnest(d.photos) path where split_part(path,'/',1)<>auth.uid()::text)
  then raise exception 'Check quantity, location, safety details and pickup times'; end if;

@@ -13,7 +13,7 @@ it('authorizes registration, ranks safely, serializes competing claims and consu
  await as(a)
  expect(await run('select my_role() r')).toEqual([{r:'PROVIDER'}])
  await expect(run("update profiles set role='ADMIN'")).rejects.toThrow()
- await db.exec("reset role;update profiles set role='ADMIN' where id='"+a+"';update profiles set available=true;update organizations set address='Center',capacity=10,latitude=12,longitude=77,opens='00:00',closes='24:00'")
+ await db.exec("reset role;update profiles set role='ADMIN' where id='"+a+"';insert into admin_grants select id from profiles where role='ADMIN';update profiles set available=true;update organizations set address='Center',capacity=10,latitude=12,longitude=77,opens='00:00',closes='24:00'")
  await as(d)
  const payload={food_name:'Rice',category:'COOKED_MEAL',unit:'KG',quantity:4,address:'Kitchen',temperature:65,packaging:'sealed',latitude:12,longitude:77,declared:true,vegetarian:true,allergens:['milk'],photos:[],storage_type:'HOT_HOLD',prepared_at:'yesterday',pickup_from:'yesterday',pickup_deadline:new Date(Date.now()+86400000)}
  const item=(await db.query<{id:string}>('select publish_food($1) id',[payload])).rows[0].id
