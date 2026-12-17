@@ -9,12 +9,12 @@ import {
   Users,
   Clock,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { useDonations } from '../features/donations/hooks/useDonations';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { StatusBadge } from '../components/ui/Badge';
-import { useToast } from '../components/ui/Toast';
+import { useToast } from '../components/ui/useToast';
 import type { FoodListing } from '../features/donations/types/donation';
 import type { RankedMatch } from '../features/matching/types';
 
@@ -33,7 +33,6 @@ export function RecommendedMatchesPage() {
 
   useEffect(() => {
     if (!id) return;
-    setIsLoading(true);
 
     repository
       .getDonationById(id)

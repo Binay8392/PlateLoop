@@ -9,13 +9,13 @@ import {
   CheckCircle,
   AlertTriangle,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { useDonations } from '../features/donations/hooks/useDonations';
 import { StatusBadge } from '../components/ui/Badge';
 
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
-import { useToast } from '../components/ui/Toast';
+import { useToast } from '../components/ui/useToast';
 import type { FoodListing, DonationStatus } from '../features/donations/types/donation';
 import { getTimeRemainingDetails, formatQuantity, formatDate } from '../lib/utils';
 
@@ -34,7 +34,6 @@ export function DonationDetailPage() {
 
   useEffect(() => {
     if (!id) return;
-    setIsLoading(true);
     repository
       .getDonationById(id)
       .then((data) => {

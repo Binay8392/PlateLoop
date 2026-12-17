@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 
 interface LayoutProps {
   children: ReactNode;
@@ -30,4 +30,3 @@ export function Layout({ children }: LayoutProps) {
     </div>
   );
 }
-

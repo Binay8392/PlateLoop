@@ -1,4 +1,4 @@
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import { Database } from 'lucide-react';
 
 
@@ -33,11 +33,11 @@ export function Header() {
         {/* Repository engine mode toggle */}
         <button
           onClick={toggleDemoMode}
-          title="Click to toggle between Mock repository and Supabase repository"
+          title="Exit the development demo"
           className="flex items-center gap-1.5 text-xs bg-gray-800 hover:bg-gray-750 border border-gray-700 text-gray-300 px-3 py-1.5 rounded-md transition"
         >
           <Database className="w-3.5 h-3.5 text-amber-400" />
-          <span>{isDemo ? 'Mock Repository' : 'Supabase Live'}</span>
+          <span>{isDemo ? 'Exit demo' : 'Supabase Live'}</span>
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse ml-1" />
         </button>
 
