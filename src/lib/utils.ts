@@ -89,3 +89,19 @@ export function urgencyLabel(score: number): string {
   if (score >= 60) return 'Moderate';
   return 'Low';
 }
+
+/** Format enum category to human-readable Title Case */
+export function formatCategory(cat: string): string {
+  return cat
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
+}
+
+/** Format enum storage type to human-readable Title Case */
+export function formatStorageType(storage: string): string {
+  return storage
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
+}

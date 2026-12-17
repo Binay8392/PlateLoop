@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, CheckCircle } from 'lucide-react';
 import { DonationForm } from '../features/donations/components/DonationForm';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { DonationService } from '../features/donations/services/donationService';
 import type { DonationFormData } from '../features/donations/validation/donationSchema';
 import { Card } from '../components/ui/Card';
@@ -32,7 +32,7 @@ export function CreateDonationPage() {
             Your food listing has been saved and is now visible to recipient organisations.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button variant="primary" onClick={() => navigate(`/donation/${createdId}`)}>
+            <Button variant="primary" onClick={() => navigate(`/donations/${createdId}`)}>
               View Donation & Matches
             </Button>
             <Button variant="secondary" onClick={() => { setCreatedId(null); }}>

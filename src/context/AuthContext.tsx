@@ -15,38 +15,21 @@
  * understand exactly what they are interacting with.
  */
 
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  useCallback,
-  type ReactNode,
-} from 'react';
-import type { UserProfile, UserRole } from '../features/donations/types/donation';
-import type { DonationRepository } from '../repositories/donationRepository';
-import { MockDonationRepository } from '../repositories/mockDonationRepository';
-import { SupabaseDonationRepository } from '../repositories/supabaseDonationRepository';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { DEMO_USERS } from '../lib/mockData';
+import { useState, useEffect, useCallback, type ReactNode } from "react";
+
+import type {
+  UserProfile,
+  UserRole,
+} from "../features/donations/types/donation";
+import type { DonationRepository } from "../repositories/donationRepository";
+import { MockDonationRepository } from "../repositories/mockDonationRepository";
+import { SupabaseDonationRepository } from "../repositories/supabaseDonationRepository";
+import { supabase, isSupabaseConfigured } from "../lib/supabase";
+import { DEMO_USERS } from "../lib/mockData";
 
 // ─── Context shape ─────────────────────────────────────────────────────────────
 
-interface AuthContextValue {
-  user: UserProfile | null;
-  repository: DonationRepository;
-  isDemo: boolean;          // true when running with mock data
-  isLoading: boolean;
-  currentUserRole: UserRole | undefined;
-  toggleDemoMode: () => void;
-  login: (email: string, password: string) => Promise<void>;
-  loginAsDemo: (role: UserRole) => void;  // instant demo login
-  logout: () => Promise<void>;
-}
-
-
-const AuthContext = createContext<AuthContextValue | null>(null);
-
+import { AuthContext } from "./useAuth";
 // ─── Singleton repository instances (avoid re-creating on every render) ────────
 
 const mockRepository = new MockDonationRepository();
@@ -57,8 +40,14 @@ const supabaseRepository = isSupabaseConfigured()
 // ─── Provider ─────────────────────────────────────────────────────────────────
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<UserProfile | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState<UserProfile | null>(() =>
+    isSupabaseConfigured()
+      ? null
+      : (DEMO_USERS.find(
+          (u) => u.role === sessionStorage.getItem("demo_role"),
+        ) ?? null),
+  );
+  const [isLoading, setIsLoading] = useState(isSupabaseConfigured);
   const isDemo = !isSupabaseConfigured();
 
   // Select repository based on configuration
@@ -67,15 +56,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // ── Supabase session bootstrap ─────────────────────────────────────────────
 
   useEffect(() => {
-    if (!isSupabaseConfigured() || !supabase) {
-      // Demo mode: check if a demo user was previously selected
-      const savedRole = sessionStorage.getItem('demo_role') as UserRole | null;
-      if (savedRole) {
-        const demoUser = DEMO_USERS.find((u) => u.role === savedRole) ?? DEMO_USERS[0];
-        setUser(demoUser);
+    if (!supabase) return;
+    async function loadSupabaseProfile(userId: string): Promise<void> {
+      if (!supabase) return;
+      const { data } = await supabase
+        .from("profiles")
+        .select("*, organizations(*)")
+        .eq("id", userId)
+        .maybeSingle();
+
+      if (data) {
+        setUser({
+          id: data.id as string,
+          name: data.name as string,
+          email: data.email as string,
+          role: data.role as UserRole,
+          organisationId: data.organization_id as string | undefined,
+          createdAt: data.created_at as string,
+        });
       }
-      setIsLoading(false);
-      return;
     }
 
     // Hydrate user from existing Supabase session
@@ -87,50 +86,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     // Listen for auth state changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        if (session?.user) {
-          await loadSupabaseProfile(session.user.id);
-        } else {
-          setUser(null);
-        }
-      },
-    );
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (session?.user) {
+        await loadSupabaseProfile(session.user.id);
+      } else {
+        setUser(null);
+      }
+    });
 
     return () => subscription.unsubscribe();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  async function loadSupabaseProfile(userId: string): Promise<void> {
-    if (!supabase) return;
-    const { data } = await supabase
-      .from('profiles')
-      .select('*, organizations(*)')
-      .eq('id', userId)
-      .maybeSingle();
-
-    if (data) {
-      setUser({
-        id: data.id as string,
-        name: data.name as string,
-        email: data.email as string,
-        role: data.role as UserRole,
-        organisationId: data.organisation_id as string | undefined,
-        createdAt: data.created_at as string,
-      });
-    }
-  }
+  }, []);
 
   // ── Login ──────────────────────────────────────────────────────────────────
 
-  const login = useCallback(async (email: string, password: string): Promise<void> => {
-    if (!supabase) throw new Error('Supabase is not configured. Use demo mode.');
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw new Error(error.message);
-  }, []);
+  const login = useCallback(
+    async (email: string, password: string): Promise<void> => {
+      if (!supabase)
+        throw new Error("Supabase is not configured. Use demo mode.");
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+      if (error) throw new Error(error.message);
+    },
+    [],
+  );
 
   const loginAsDemo = useCallback((role: UserRole): void => {
     const demoUser = DEMO_USERS.find((u) => u.role === role) ?? DEMO_USERS[0];
-    sessionStorage.setItem('demo_role', role);
+    sessionStorage.setItem("demo_role", role);
     setUser(demoUser);
   }, []);
 
@@ -140,29 +126,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (supabase) {
       await supabase.auth.signOut();
     }
-    sessionStorage.removeItem('demo_role');
+    sessionStorage.removeItem("demo_role");
     setUser(null);
   }, []);
 
   const currentUserRole = user?.role;
   const toggleDemoMode = useCallback(() => {
-    // Demo mode toggle handler
+    sessionStorage.removeItem("demo");
+    location.assign("/");
   }, []);
 
   return (
     <AuthContext.Provider
-      value={{ user, repository, isDemo, isLoading, currentUserRole, toggleDemoMode, login, loginAsDemo, logout }}
+      value={{
+        user,
+        repository,
+        isDemo,
+        isLoading,
+        currentUserRole,
+        toggleDemoMode,
+        login,
+        loginAsDemo,
+        logout,
+      }}
     >
       {children}
     </AuthContext.Provider>
   );
-}
-
-
-// ─── Hook ─────────────────────────────────────────────────────────────────────
-
-export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>');
-  return ctx;
 }

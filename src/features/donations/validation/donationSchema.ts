@@ -47,37 +47,34 @@ const STORAGE_TYPES: [StorageType, ...StorageType[]] = [
 
 export const baseDonationSchema = z.object({
   foodName: z
-    .string({ required_error: 'Food name is required' })
+    .string({ error: 'Food name is required' })
     .min(2, 'Food name must be at least 2 characters')
     .max(100, 'Food name must be 100 characters or fewer')
     .trim(),
 
   category: z.enum(FOOD_CATEGORIES, {
-    required_error: 'Category is required',
-    invalid_type_error: 'Please select a valid category',
+    error: 'Category is required',
   }),
 
   quantity: z
-    .number({ required_error: 'Quantity is required', invalid_type_error: 'Quantity must be a number' })
+    .number({ error: issue => issue.input === undefined ? 'Quantity is required' : 'Quantity must be a number' })
     .positive('Quantity must be greater than 0')
     .finite('Quantity must be a valid number'),
 
   unit: z.enum(FOOD_UNITS, {
-    required_error: 'Unit is required',
-    invalid_type_error: 'Please select a valid unit',
+    error: 'Unit is required',
   }),
 
   preparedAt: z
-    .string({ required_error: 'Preparation time is required' })
+    .string({ error: 'Preparation time is required' })
     .datetime({ message: 'Preparation time must be a valid date/time' }),
 
   pickupDeadline: z
-    .string({ required_error: 'Pickup deadline is required' })
+    .string({ error: 'Pickup deadline is required' })
     .datetime({ message: 'Pickup deadline must be a valid date/time' }),
 
   storageType: z.enum(STORAGE_TYPES, {
-    required_error: 'Storage type is required',
-    invalid_type_error: 'Please select a valid storage type',
+    error: 'Storage type is required',
   }),
 
   // Location is optional but constrained when provided

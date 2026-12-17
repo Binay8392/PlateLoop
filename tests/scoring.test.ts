@@ -6,8 +6,8 @@ import {
   calculateCompatibilityScore,
   calculateAvailabilityScore,
   calculateWeightedScore,
-  MAX_DISTANCE_KM,
 } from '../src/features/matching/scoring';
+
 
 describe('Scoring Functions (0-100 scale)', () => {
   describe('calculateDistanceScore', () => {

@@ -8,12 +8,16 @@
  * Pattern: async state machine with loading/error/data states.
  */
 
-import { useState, useEffect, useCallback } from 'react';
-import { useAuth } from '../../../context/AuthContext';
-import { DonationService } from '../services/donationService';
-import type { FoodListing, ListingFilter, UpdateDonationInput } from '../types/donation';
-import type { DonationFormData } from '../validation/donationSchema';
-import type { RankedMatch } from '../../matching/types';
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { useAuth } from "../../../context/useAuth";
+import { DonationService } from "../services/donationService";
+import type {
+  FoodListing,
+  ListingFilter,
+  UpdateDonationInput,
+} from "../types/donation";
+import type { DonationFormData } from "../validation/donationSchema";
+import type { RankedMatch } from "../../matching/types";
 
 interface UseDonationsState {
   donations: FoodListing[];
@@ -25,94 +29,111 @@ interface UseDonationsActions {
   refresh: () => void;
   refreshDonations: () => void;
   createDonation: (data: DonationFormData) => Promise<FoodListing>;
-  updateDonation: (id: string, data: UpdateDonationInput) => Promise<FoodListing>;
+  updateDonation: (
+    id: string,
+    data: UpdateDonationInput,
+  ) => Promise<FoodListing>;
   cancelDonation: (id: string) => Promise<void>;
-  acceptDonation: (listingId: string, recipientOrgId: string) => Promise<FoodListing>;
+  acceptDonation: (
+    listingId: string,
+    recipientOrgId: string,
+  ) => Promise<FoodListing>;
   getMatches: (listing: FoodListing) => Promise<RankedMatch[]>;
 }
 
-export function useDonations(filter?: ListingFilter): UseDonationsState & UseDonationsActions {
+export function useDonations(
+  filter?: ListingFilter,
+): UseDonationsState & UseDonationsActions {
   const { user, repository } = useAuth();
   const [donations, setDonations] = useState<FoodListing[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [loaded, setLoaded] = useState<string>();
   const [error, setError] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
 
-  // Stable service reference based on repository (repository is a stable singleton)
-  const service = new DonationService(repository);
+  // Stable service reference memoized on repository
+  const service = useMemo(() => new DonationService(repository), [repository]);
+
+  // Stable filter string representation to prevent unnecessary effect triggers
+  const filterKey = useMemo(() => JSON.stringify(filter ?? {}), [filter]);
 
   useEffect(() => {
     let cancelled = false;
-    setIsLoading(true);
-    setError(null);
 
     service
-      .getDonations(filter)
+      .getDonations(JSON.parse(filterKey))
       .then((data) => {
-        if (!cancelled) setDonations(data);
+        if (!cancelled) {
+          setDonations(data);
+          setError(null);
+        }
       })
       .catch((err: unknown) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load donations');
+        if (!cancelled)
+          setError(
+            err instanceof Error ? err.message : "Failed to load donations",
+          );
       })
       .finally(() => {
-        if (!cancelled) setIsLoading(false);
+        if (!cancelled) setLoaded(filterKey + refreshTick);
       });
 
-    return () => { cancelled = true; };
-  }, [refreshTick, JSON.stringify(filter)]); // eslint-disable-line react-hooks/exhaustive-deps
+    return () => {
+      cancelled = true;
+    };
+  }, [service, refreshTick, filterKey]);
 
   const refresh = useCallback(() => setRefreshTick((t) => t + 1), []);
 
   const createDonation = useCallback(
     async (data: DonationFormData): Promise<FoodListing> => {
-      if (!user) throw new Error('You must be logged in to create a donation');
+      if (!user) throw new Error("You must be logged in to create a donation");
       const listing = await service.createDonation(user.id, data);
       refresh();
       return listing;
     },
-    [user, refresh], // eslint-disable-line react-hooks/exhaustive-deps
+    [service, user, refresh],
   );
 
   const updateDonation = useCallback(
     async (id: string, data: UpdateDonationInput): Promise<FoodListing> => {
-      if (!user) throw new Error('You must be logged in');
+      if (!user) throw new Error("You must be logged in");
       const listing = await service.updateDonation(id, user.id, data);
       refresh();
       return listing;
     },
-    [user, refresh], // eslint-disable-line react-hooks/exhaustive-deps
+    [service, user, refresh],
   );
 
   const cancelDonation = useCallback(
     async (id: string): Promise<void> => {
-      if (!user) throw new Error('You must be logged in');
+      if (!user) throw new Error("You must be logged in");
       await service.cancelDonation(id, user.id);
       refresh();
     },
-    [user, refresh], // eslint-disable-line react-hooks/exhaustive-deps
+    [service, user, refresh],
   );
 
   const acceptDonation = useCallback(
     async (listingId: string, recipientOrgId: string): Promise<FoodListing> => {
-      if (!user) throw new Error('You must be logged in');
+      if (!user) throw new Error("You must be logged in");
       const listing = await service.acceptDonation(listingId, recipientOrgId);
       refresh();
       return listing;
     },
-    [user, refresh], // eslint-disable-line react-hooks/exhaustive-deps
+    [service, user, refresh],
   );
 
   const getMatches = useCallback(
     async (listing: FoodListing): Promise<RankedMatch[]> => {
       return service.getMatchesForListing(listing);
     },
-    [], // eslint-disable-line react-hooks/exhaustive-deps
+    [service],
   );
 
   return {
     donations,
-    isLoading,
-    error,
+    isLoading: loaded !== filterKey + refreshTick,
+    error: loaded === filterKey + refreshTick ? error : null,
     refresh,
     refreshDonations: refresh,
     createDonation,
@@ -122,4 +143,3 @@ export function useDonations(filter?: ListingFilter): UseDonationsState & UseDon
     getMatches,
   };
 }
-

@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { PlusCircle, RefreshCw, AlertCircle } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { useDonations } from '../features/donations/hooks/useDonations';
 import { DonationCard } from '../features/donations/components/DonationCard';
 import { Button } from '../components/ui/Button';

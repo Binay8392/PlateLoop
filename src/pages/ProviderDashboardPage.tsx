@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PlusCircle, Package, CheckCircle, TrendingUp, Clock } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { DonationService } from '../features/donations/services/donationService';
 import { DonationList } from '../features/donations/components/DonationList';
 import { Card } from '../components/ui/Card';
@@ -40,7 +40,6 @@ export function ProviderDashboardPage() {
 
   useEffect(() => {
     if (!user) return;
-    setIsLoading(true);
     service
       .getMyDonations(user.id)
       .then((data) => {

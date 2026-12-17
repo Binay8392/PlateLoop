@@ -1,0 +1,11 @@
+# Security and release review
+
+The original client could change profile roles and organization verification. Restrict access during migration. A trusted database operator must review user identities and assign both ADMIN and a matching admin_grants row. Never authorize someone using signup metadata. Clients cannot write listing status or read token digests. Functions use fixed search paths. Keep CREATE on public restricted to trusted database owners. Inspect inherited grants and additional policies on existing installations.
+
+The browser receives only a publishable key. Never put service-role or model credentials in VITE variables. Configure email confirmation, strong passwords, SMTP, CAPTCHA and Auth rate limits. Require administrator MFA operationally. Review CORS, dependency advisories and provider request limits before launch. The assistant verifies a user JWT and permits 15 requests per UTC hour. Model output is untrusted plain text, never a safety decision. Do not submit personal data or rely on model compliance.
+
+JPEG uploads use a private 2 MiB bucket and owner prefixes. The UI decodes and re-encodes selected files. MIME checks alone cannot validate hostile bytes from a custom client. Add server-side decoding, scanning, orphan cleanup and per-user storage budgets. Signed URLs expire after ten minutes. Volunteers who enable availability can see unassigned pickup and delivery addresses. Verified available NGOs see open listings. Review location disclosure and volunteer vetting before real use. Maps, routing and directions can share location information with external providers. No background tracking.
+
+Codes contain random UUIDs only. Rotating a code invalidates its predecessor. Issuance requires donor or recipient ownership, use requires the assigned volunteer. Expiry and stage checks run inside a transaction. Keep codes out of logs. The service worker stores only static offline text. Supabase persists its own browser session, so sign out on shared devices.
+
+This review covers the supplied repository and isolated tests. Hosted policies, public exposure, backups, logs, image processing and incident response require a separate staging review. Avoid deploying the new UI against the original public policies.

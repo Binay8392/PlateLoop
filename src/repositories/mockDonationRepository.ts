@@ -22,6 +22,8 @@ import type {
 } from '../features/donations/types/donation';
 import { isValidTransition } from '../features/donations/types/donation';
 import { DEMO_LISTINGS, DEMO_ORGANISATIONS } from '../lib/mockData';
+import { NotFoundError, UnauthorisedError, StateTransitionError } from '../lib/errors';
+
 
 // Deep-clone demo data so mutations don't affect the imported constants
 function cloneListings(): FoodListing[] {
@@ -114,14 +116,14 @@ export class MockDonationRepository implements DonationRepository {
     input: UpdateDonationInput,
   ): Promise<FoodListing> {
     const idx = _listings.findIndex((l) => l.id === id);
-    if (idx === -1) throw new Error('Listing not found');
+    if (idx === -1) throw new NotFoundError('Listing not found');
 
     const listing = _listings[idx];
     if (listing.providerId !== providerId) {
-      throw new Error('Unauthorised: you can only edit your own listings');
+      throw new UnauthorisedError('Unauthorised: you can only edit your own listings');
     }
     if (listing.status !== 'AVAILABLE') {
-      throw new Error('Only AVAILABLE listings can be edited');
+      throw new StateTransitionError('Only AVAILABLE listings can be edited');
     }
 
     const updated: FoodListing = {
@@ -135,14 +137,14 @@ export class MockDonationRepository implements DonationRepository {
 
   async cancelDonation(id: string, providerId: string): Promise<FoodListing> {
     const idx = _listings.findIndex((l) => l.id === id);
-    if (idx === -1) throw new Error('Listing not found');
+    if (idx === -1) throw new NotFoundError('Listing not found');
 
     const listing = _listings[idx];
     if (listing.providerId !== providerId) {
-      throw new Error('Unauthorised: you can only cancel your own listings');
+      throw new UnauthorisedError('Unauthorised: you can only cancel your own listings');
     }
     if (!isValidTransition(listing.status, 'CANCELLED')) {
-      throw new Error(`Cannot cancel a listing with status: ${listing.status}`);
+      throw new StateTransitionError(`Cannot cancel a listing with status: ${listing.status}`);
     }
 
     const updated: FoodListing = {
@@ -159,18 +161,18 @@ export class MockDonationRepository implements DonationRepository {
     recipientOrganisationId: string,
   ): Promise<FoodListing> {
     const idx = _listings.findIndex((l) => l.id === listingId);
-    if (idx === -1) throw new Error('Listing not found');
+    if (idx === -1) throw new NotFoundError('Listing not found');
 
     const listing = _listings[idx];
     if (!isValidTransition(listing.status, 'ACCEPTED')) {
-      throw new Error(
+      throw new StateTransitionError(
         `Cannot accept a listing with status: ${listing.status}. Only AVAILABLE listings can be accepted.`,
       );
     }
 
     // Verify organisation exists
     const org = _organisations.find((o) => o.id === recipientOrganisationId);
-    if (!org) throw new Error('Recipient organisation not found');
+    if (!org) throw new NotFoundError('Recipient organisation not found');
 
     const updated: FoodListing = {
       ...listing,
@@ -181,6 +183,7 @@ export class MockDonationRepository implements DonationRepository {
     return { ...updated };
   }
 
+
   // ─── Organisations ─────────────────────────────────────────────────────────
 
   async getOrganisations(): Promise<Organisation[]> {
@@ -189,5 +192,9 @@ export class MockDonationRepository implements DonationRepository {
 
   async getOrganisationById(id: string): Promise<Organisation | null> {
     return _organisations.find((o) => o.id === id) ?? null;
+  }
+
+  resetMockData(): void {
+    resetMockStore();
   }
 }
