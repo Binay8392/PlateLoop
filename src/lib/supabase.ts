@@ -5,9 +5,8 @@
  *   1. It can only perform actions permitted by Row Level Security policies.
  *   2. The service-role key (which bypasses RLS) is NEVER used in the frontend.
  *
- * If VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY are not set, the client
- * will be null and the application falls back to the MockDonationRepository
- * (see AuthContext.tsx). This avoids runtime crashes during local development.
+ * Missing configuration disables live authentication. Only the explicit
+ * development demo uses sample data.
  */
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
