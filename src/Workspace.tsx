@@ -18,9 +18,21 @@ function Report({ rows, profile }: { rows: Row[]; profile: Row }) {
     );
   const kg = total("KG"),
     meals = kg * 2 + total("SERVINGS");
+  const [weekly, setWeekly] = useState(false);
+  function average(start: string, end: string) {
+    const values = rows
+      .filter((r) => r[start] && r[end])
+      .map((r) => (Date.parse(r[end]) - Date.parse(r[start])) / 60000);
+    return values.length
+      ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) + " min"
+      : "No data";
+  }
   const trend: Record<string, number> = {};
   for (const r of complete) {
-    const month = (r.completed_at ?? r.updated_at).slice(0, 7);
+    const date = new Date(r.completed_at ?? r.updated_at);
+    if (weekly)
+      date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
+    const month = date.toISOString().slice(0, weekly ? 10 : 7);
     trend[month] = (trend[month] || 0) + 1;
   }
   return (
@@ -38,7 +50,21 @@ function Report({ rows, profile }: { rows: Row[]; profile: Row }) {
         ))}
       </div>
       <article>
-        <h3>Monthly completions</h3>
+        <h3>{weekly ? "Weekly" : "Monthly"} completions</h3>
+        <button onClick={() => setWeekly(!weekly)}>
+          Show {weekly ? "months" : "weeks"}
+        </button>
+        <p>
+          Average listing to pickup · {average("created_at", "picked_up_at")}
+          <br />
+          Average pickup to delivery · {average("picked_up_at", "delivered_at")}
+        </p>
+        <p>
+          Contributors to completed rescues ·{" "}
+          {new Set(complete.map((r) => r.provider_id)).size} donors ·{" "}
+          {new Set(complete.map((r) => r.recipient)).size} recipients ·{" "}
+          {new Set(complete.map((r) => r.volunteer)).size} volunteers
+        </p>
         {Object.entries(trend)
           .sort()
           .map(([month, n]) => (
@@ -302,15 +328,13 @@ export default function Workspace({ id }: { id: string }) {
                   const values = Object.fromEntries(new FormData(form));
                   run(async () => {
                     await checked(
-                      await db
-                        .from("food_requirements")
-                        .insert({
-                          ...values,
-                          owner: id,
-                          needed_by: new Date(
-                            String(values.needed_by),
-                          ).toISOString(),
-                        }),
+                      await db.from("food_requirements").insert({
+                        ...values,
+                        owner: id,
+                        needed_by: new Date(
+                          String(values.needed_by),
+                        ).toISOString(),
+                      }),
                     );
                     form.reset();
                   });

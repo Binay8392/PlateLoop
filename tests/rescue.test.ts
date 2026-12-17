@@ -88,6 +88,12 @@ it("authorizes registration, ranks safely, serializes competing claims and consu
           code,
         ])
       ).rows[0].result;
+    await as(m);
+    await act("REJECTED");
+    expect(await rank()).toHaveLength(0);
+    await as(d);
+    expect(await rank()).toHaveLength(1);
+    await as(n);
     const attempts = await Promise.allSettled([
       act("ACCEPTED"),
       act("ACCEPTED"),
@@ -102,6 +108,13 @@ it("authorizes registration, ranks safely, serializes competing claims and consu
     const token = await act("TOKEN");
     await as(v);
     await expect(act("VERIFY", "bad")).rejects.toThrow();
+    await as(n);
+    await run("update organizations set exclusions='{MILK}'");
+    await as(v);
+    await expect(act("VERIFY", token)).rejects.toThrow(/Unsafe dispatch/);
+    await as(n);
+    await run("update organizations set exclusions='{}'");
+    await as(v);
     await act("VERIFY", token);
     await expect(act("VERIFY", token)).rejects.toThrow();
     await act("IN_TRANSIT");
@@ -112,6 +125,8 @@ it("authorizes registration, ranks safely, serializes competing claims and consu
     await act("VERIFY", delivery);
     await as(n);
     await act("COMPLETED");
+    await db.query("select distribute($1,3)", [item]);
+    await expect(db.query("select distribute($1,2)", [item])).rejects.toThrow();
     expect(await run("select kg::int from impact()")).toEqual([{ kg: 4 }]);
   } finally {
     await db.close();

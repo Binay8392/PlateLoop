@@ -12,7 +12,10 @@ function MapView({ r }: { r: Row }) {
     import("leaflet").then((L) => {
       if (!active) return;
       const center: [number, number] = [r.latitude, r.longitude];
-      const map = L.map(ref.current!).setView(center, 14);
+      const map = L.map(ref.current!, { zoomAnimation: false }).setView(
+        center,
+        14,
+      );
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "© OpenStreetMap contributors",
       }).addTo(map);
@@ -29,7 +32,11 @@ function MapView({ r }: { r: Row }) {
         L.circleMarker(dest, { color: "#db7137" })
           .addTo(map)
           .bindTooltip("Delivery");
-        map.fitBounds([center, dest], { padding: [25, 25], maxZoom: 15 });
+        map.fitBounds([center, dest], {
+          padding: [25, 25],
+          maxZoom: 15,
+          animate: false,
+        });
         const base = import.meta.env.VITE_OSRM_URL;
         if (base)
           fetch(
@@ -348,13 +355,11 @@ export default function Details({
                 const form = e.currentTarget;
                 run(async () => {
                   await checked(
-                    await db
-                      .from("complaints")
-                      .insert({
-                        listing: r.id,
-                        author: p.id,
-                        detail: new FormData(form).get("detail"),
-                      }),
+                    await db.from("complaints").insert({
+                      listing: r.id,
+                      author: p.id,
+                      detail: new FormData(form).get("detail"),
+                    }),
                   );
                   form.reset();
                 });
