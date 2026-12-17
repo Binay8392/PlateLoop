@@ -19,13 +19,38 @@ try {
   await a.query(
     "create role authenticated; create role anon; create schema auth; create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb); create function auth.uid() returns uuid language sql as $$select current_setting('app.uid',true)::uuid$$;grant usage on schema auth to authenticated; create schema storage;create table storage.objects(bucket_id text,name text); create table storage.buckets(id text,name text,public boolean,file_size_limit integer,allowed_mime_types text[]);create function storage.foldername(text) returns text[] language sql as $$select string_to_array($1,'/')$$;create function storage.extension(text) returns text language sql as $$select split_part($1,'.',2)$$;",
   );
-  for (const file of readdirSync("supabase/migrations").sort())
+  const baseline = readdirSync("supabase/migrations").sort()[0];
+  const files = process.argv.includes("--bundle")
+    ? ["supabase/migrations/" + baseline, "scripts/replate-empty-baseline.sql"]
+    : readdirSync("supabase/migrations")
+        .sort()
+        .map((file) => "supabase/migrations/" + file);
+  for (const file of files) {
+    if (file.startsWith("scripts/")) {
+      await a.query(
+        "insert into organizations(name,type) values('Guard test','NGO')",
+      );
+      await assert.rejects(
+        a.query(readFileSync(file, "utf8")),
+        /Existing users or data/,
+      );
+      await a.query("rollback");
+      assert.equal((await a.query("select * from organizations")).rowCount, 1);
+      await a.query("delete from organizations where name='Guard test'");
+      console.log("PASS: populated database left unchanged");
+    }
     await a.query(
-      readFileSync("supabase/migrations/" + file, "utf8").replace(
-        /CREATE EXTENSION.*;/,
-        "",
-      ),
+      readFileSync(file, "utf8").replace(/CREATE EXTENSION.*;/, ""),
     );
+  }
+  if (process.argv.includes("--bundle")) {
+    await assert.rejects(
+      a.query(readFileSync(files[1], "utf8")),
+      /Unexpected tables/,
+    );
+    await a.query("rollback");
+    console.log("PASS: repeat upgrade refused");
+  }
   const [d, n, m] = Array.from({ length: 3 }, () => crypto.randomUUID());
   for (const id of [d, n, m])
     await a.query("insert into auth.users values($1,$2,$3)", [
