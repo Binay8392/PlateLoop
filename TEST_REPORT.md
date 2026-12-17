@@ -22,7 +22,7 @@ Clean npm ci, tsc -b, Vite production build and Oxlint passed. Final lint has ze
 
 ## Preview and handoff
 
-Vercel reported READY for [the preview](https://plateloop-85zlitfq3-binay8392s-projects.vercel.app) from local frontend sources at 0761219. Later changes affect the development demo, test harness, whitespace and documentation. Production bundle hashes matched after the demo refactoring. Preview readiness verifies the build only. Supabase, scheduled tasks, storage and Gemini need separate staging configuration in DEPLOYMENT.md. The GitHub push preflight returned 403 for Binay8392. The connector does not include PlateLoop. No remote branch or PR was created.
+Vercel reported READY for [the preview](https://plateloop-85zlitfq3-binay8392s-projects.vercel.app) from local frontend sources at 0761219. Later changes affect the development demo, test harness, whitespace and documentation. Production bundle hashes matched after the demo refactoring. Preview readiness verifies the build only. Supabase, scheduled tasks, storage and Gemini need separate staging configuration in DEPLOYMENT.md. After repository access was enabled, the feature branch was pushed and [draft PR #1](https://github.com/Binay8392/PlateLoop/pull/1) opened against main. No production migration was applied.
 
 ## Open work before production
 
