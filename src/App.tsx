@@ -96,15 +96,29 @@ function Landing() {
     </>
   );
 }
+const linkError = [
+  new URLSearchParams(location.hash.slice(1)),
+  new URLSearchParams(location.search),
+].some((params) => params.has("error") || params.has("error_code"));
+const resendMode = "Resend confirmation";
 function Auth({ reset }: { reset: boolean }) {
   const [mode, setMode] = useState(
-    reset
-      ? "Reset password"
-      : location.pathname === "/join"
-        ? "Register"
-        : "Sign in",
+    linkError
+      ? location.pathname === "/reset"
+        ? "Forgot password"
+        : "Sign in"
+      : reset
+        ? "Reset password"
+        : location.pathname === "/join"
+          ? "Register"
+          : "Sign in",
   );
-  const [note, set] = useState("");
+  const [note, set] = useState(
+    linkError
+      ? "This email link is invalid, expired or already used. Try signing in or request a fresh email."
+      : "",
+  );
+  const resend = mode === resendMode;
   const register = mode === "Register",
     forgot = mode === "Forgot password";
   return (
@@ -125,22 +139,29 @@ function Auth({ reset }: { reset: boolean }) {
                 new FormData(e.currentTarget),
               ) as Record<string, string>;
               const redirectTo = location.origin + "/reset";
+              const emailRedirectTo = location.origin + "/login";
               set("Working…");
               const { error } = register
                 ? await db.auth.signUp({
                     email,
                     password,
-                    options: { data: { name, role } },
+                    options: { data: { name, role }, emailRedirectTo },
                   })
-                : forgot
-                  ? await db.auth.resetPasswordForEmail(email, { redirectTo })
-                  : reset
-                    ? await db.auth.updateUser({ password })
-                    : await db.auth.signInWithPassword({ email, password });
+                : resend
+                  ? await db.auth.resend({
+                      type: "signup",
+                      email,
+                      options: { emailRedirectTo },
+                    })
+                  : forgot
+                    ? await db.auth.resetPasswordForEmail(email, { redirectTo })
+                    : reset
+                      ? await db.auth.updateUser({ password })
+                      : await db.auth.signInWithPassword({ email, password });
               set(
                 error?.message ??
-                  (register
-                    ? "Check your email to confirm registration."
+                  (register || resend
+                    ? "Check your inbox and use only the newest confirmation link."
                     : forgot
                       ? "Check your inbox for a reset link."
                       : "Signed in"),
@@ -170,7 +191,7 @@ function Auth({ reset }: { reset: boolean }) {
                 <input name="email" type="email" required />
               </label>
             )}
-            {!forgot && (
+            {!forgot && !resend && (
               <label>
                 Password
                 <input
@@ -185,7 +206,7 @@ function Auth({ reset }: { reset: boolean }) {
             <p role="status">{note}</p>
           </form>
           {!reset &&
-            ["Sign in", "Register", "Forgot password"]
+            ["Sign in", "Register", "Forgot password", resendMode]
               .filter((x) => x !== mode)
               .map((x) => (
                 <button
@@ -263,11 +284,11 @@ export default function App() {
         <Suspense fallback={<div className="loading" />}>
           {id === undefined ? (
             <div className="loading" />
-          ) : location.pathname === "/reset" ? (
+          ) : location.pathname === "/reset" && id && !linkError ? (
             <Auth reset />
           ) : id ? (
             <Workspace key={id} id={id} />
-          ) : location.pathname === "/" ? (
+          ) : location.pathname === "/" && !linkError ? (
             <Landing />
           ) : (
             <Auth reset={false} />

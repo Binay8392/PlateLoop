@@ -19,3 +19,30 @@ for (const width of [375, 1280])
     await expect(page.getByLabel("Email")).toBeVisible();
     await expect(page.getByLabel("Password")).toHaveCount(0);
   });
+test("signup and resend target the hosted login page", async ({ page }) => {
+  const calls: string[] = [];
+  await page.route("https://local-test.invalid/**", (route) => {
+    const url = new URL(route.request().url());
+    calls.push(url.pathname + " " + url.searchParams.get("redirect_to"));
+    return route.fulfill({ json: {} });
+  });
+  await page.goto("/join");
+  const target = new URL("/login", page.url()).href;
+  await page.getByLabel("Name or organization").fill("Local test");
+  await page.getByLabel("Email").fill("example@example.org");
+  await page.getByLabel("Password").fill("test-placeholder");
+  await page.getByRole("button", { name: "Register" }).click();
+  await expect(page.getByRole("status")).toContainText("newest");
+  await page.goto("/login#error=access_denied&error_code=otp_expired");
+  await expect(page.getByRole("status")).toContainText("already used");
+  await page.getByRole("button", { name: "Resend confirmation" }).click();
+  await page.getByLabel("Email").fill("example@example.org");
+  await page.getByRole("button", { name: "Resend confirmation" }).click();
+  await expect(page.getByRole("status")).toContainText("newest");
+  expect(calls).toContain("/auth/v1/signup " + target);
+  expect(calls).toContain("/auth/v1/resend " + target);
+  await page.goto("/reset#error_code=otp_expired");
+  await expect(
+    page.getByRole("heading", { name: "Forgot password" }),
+  ).toBeVisible();
+});
