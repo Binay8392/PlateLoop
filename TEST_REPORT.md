@@ -16,11 +16,13 @@ The original migration allowed public data reads, unrestricted listing and organ
 
 The browser workflow publishes from the real donor form, opens matches, accepts, assigns, manually enters both handoff codes, starts transit, confirms delivery, inspects and verifies donor impact. It runs SQL under RLS with simulated auth sessions and test REST transport. The SQL suite also exercises metadata escalation denial, capacity and allergen exclusion, decline and rematch, invalid and replayed codes, changed restrictions at dispatch, inventory underflow and impact. Test fixtures emulate Supabase Auth and omit the unused uuid-ossp extension. The two-client suite stubs the storage catalog. No hosted Supabase service is tested.
 
+A repeat run initially failed before tests because a stopped Vite process left a stale lock. Playwright now launches the server directly with graceful termination. Both consecutive reruns passed all three cases and left no lock.
+
 Clean npm ci, tsc -b, Vite production build and Oxlint passed. Final lint has zero warnings. npm audit reported zero known vulnerabilities after dependency upgrades. This is not a security certification. The Leaflet transition error observed during testing was fixed and browser exceptions are asserted in the workflow test.
 
 ## Preview and handoff
 
-Vercel reported READY for [the preview](https://plateloop-85zlitfq3-binay8392s-projects.vercel.app) from local frontend sources at 0761219. Subsequent demo-only refactoring is excluded from the production bundle. Preview readiness verifies the build only. Supabase, scheduled tasks, storage and Gemini need separate staging configuration in DEPLOYMENT.md. The GitHub push preflight returned 403 for Binay8392. The connector does not include PlateLoop. No remote branch or PR was created.
+Vercel reported READY for [the preview](https://plateloop-85zlitfq3-binay8392s-projects.vercel.app) from local frontend sources at 0761219. Later changes affect the development demo, test harness, whitespace and documentation. Production bundle hashes matched after the demo refactoring. Preview readiness verifies the build only. Supabase, scheduled tasks, storage and Gemini need separate staging configuration in DEPLOYMENT.md. The GitHub push preflight returned 403 for Binay8392. The connector does not include PlateLoop. No remote branch or PR was created.
 
 ## Open work before production
 

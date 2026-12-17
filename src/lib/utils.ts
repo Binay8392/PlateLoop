@@ -105,4 +105,3 @@ export function formatStorageType(storage: string): string {
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
     .join(' ');
 }
-
