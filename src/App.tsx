@@ -1,3 +1,4 @@
+import { EmailAuth } from "./EmailAuth";
 import { lazy, Suspense, useEffect, useState } from "react";
 import {
   ArrowRight,
@@ -99,136 +100,18 @@ function Landing() {
 const linkError = [
   new URLSearchParams(location.hash.slice(1)),
   new URLSearchParams(location.search),
-].some((params) => params.has("error") || params.has("error_code"));
-const resendMode = "Resend confirmation";
-function Auth({ reset }: { reset: boolean }) {
-  const [mode, setMode] = useState(
-    linkError
-      ? location.pathname === "/reset"
-        ? "Forgot password"
-        : "Sign in"
-      : reset
-        ? "Reset password"
-        : location.pathname === "/join"
-          ? "Register"
-          : "Sign in",
-  );
-  const [note, set] = useState(
-    linkError
-      ? "This email link is invalid, expired or already used. Try signing in or request a fresh email."
-      : "",
-  );
-  const resend = mode === resendMode;
-  const register = mode === "Register",
-    forgot = mode === "Forgot password";
-  return (
-    <article className="auth">
-      <h2>{mode}</h2>
-      {!db ? (
-        <p>
-          Registration and sign-in require a Supabase connection.{" "}
-          {import.meta.env.DEV && <a href="/login?demo">Explore local demo</a>}
-        </p>
-      ) : (
-        <>
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (!db) return;
-              const { email, password, name, role } = Object.fromEntries(
-                new FormData(e.currentTarget),
-              ) as Record<string, string>;
-              const redirectTo = location.origin + "/reset";
-              const emailRedirectTo = location.origin + "/login";
-              set("Working…");
-              const { error } = register
-                ? await db.auth.signUp({
-                    email,
-                    password,
-                    options: { data: { name, role }, emailRedirectTo },
-                  })
-                : resend
-                  ? await db.auth.resend({
-                      type: "signup",
-                      email,
-                      options: { emailRedirectTo },
-                    })
-                  : forgot
-                    ? await db.auth.resetPasswordForEmail(email, { redirectTo })
-                    : reset
-                      ? await db.auth.updateUser({ password })
-                      : await db.auth.signInWithPassword({ email, password });
-              set(
-                error?.message ??
-                  (register || resend
-                    ? "Check your inbox and use only the newest confirmation link."
-                    : forgot
-                      ? "Check your inbox for a reset link."
-                      : "Signed in"),
-              );
-              if (reset && !error) location.replace("/");
-            }}
-          >
-            {register && (
-              <>
-                <label>
-                  Name or organization
-                  <input required name="name" maxLength={100} />
-                </label>
-                <label>
-                  Role
-                  <select name="role">
-                    <option value="PROVIDER">Food donor</option>
-                    <option value="RECIPIENT">NGO / Recipient</option>
-                    <option value="VOLUNTEER">Volunteer</option>
-                  </select>
-                </label>
-              </>
-            )}
-            {!reset && (
-              <label>
-                Email
-                <input name="email" type="email" required />
-              </label>
-            )}
-            {!forgot && !resend && (
-              <label>
-                Password
-                <input
-                  name="password"
-                  type="password"
-                  minLength={10}
-                  required
-                />
-              </label>
-            )}
-            <button className="primary">{mode}</button>
-            <p role="status">{note}</p>
-          </form>
-          {!reset &&
-            ["Sign in", "Register", "Forgot password", resendMode]
-              .filter((x) => x !== mode)
-              .map((x) => (
-                <button
-                  key={x}
-                  onClick={() => {
-                    setMode(x);
-                    set("");
-                  }}
-                >
-                  {x}
-                </button>
-              ))}
-        </>
-      )}
-    </article>
-  );
-}
+].some((p) => p.has("error") || p.has("error_code"));
 export default function App() {
   const [dark, toggle] = useState(localStorage.theme === "dark");
   const [id, set] = useState<string | null | undefined>(db ? undefined : null);
   useEffect(() => {
-    const sub = db?.auth.onAuthStateChange((_, s) => set(s?.user.id ?? null));
+    const sub = db?.auth.onAuthStateChange((event, s) => {
+      if (event === "PASSWORD_RECOVERY" && s)
+        history.replaceState(null, "", "/reset");
+      else if (event === "SIGNED_IN" && s && location.pathname !== "/reset")
+        history.replaceState(null, "", "/");
+      set(s?.user.id ?? null);
+    });
     return () => sub?.data.subscription.unsubscribe();
   }, []);
   if (
@@ -285,13 +168,13 @@ export default function App() {
           {id === undefined ? (
             <div className="loading" />
           ) : location.pathname === "/reset" && id && !linkError ? (
-            <Auth reset />
+            <EmailAuth key="reset" reset />
           ) : id ? (
             <Workspace key={id} id={id} />
           ) : location.pathname === "/" && !linkError ? (
             <Landing />
           ) : (
-            <Auth reset={false} />
+            <EmailAuth key="login" reset={false} />
           )}
         </Suspense>
       </main>

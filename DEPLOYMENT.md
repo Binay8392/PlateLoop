@@ -15,3 +15,35 @@ commit;
 5. Optionally deploy supabase functions deploy assistant. Configure GEMINI_API_KEY, GEMINI_MODEL and APP_ORIGIN via Supabase function secrets. The function uses injected SUPABASE_URL and SUPABASE_ANON_KEY. Check JWT compatibility, CORS and quota responses. Avoid secrets in command history.
 6. In Vercel use the plateloop project, Vite preset, Node 24, npm ci, npm run build and dist. vercel.json provides SPA rewrites. Select a feature preview and leave production settings alone. Unset or invalid client credentials disable sign-in. Never reuse a production database for a preview.
 7. Test email links, role denial, photo upload, NGO approval, two independent claims, QR capture on HTTPS, release and expiry, delivery inspection, notification delivery and report exports. Check data access with anonymous and unrelated authenticated clients. Check mobile install and offline behavior. Retain the last known good preview, backing up staging before every upgrade. Roll back frontend and database changes separately. Never restore permissive policies.
+
+## Six-digit email verification
+
+Enable Email and Confirm email under Authentication → Providers → Email. Set email OTP length to 6 digits and choose a short email OTP expiry such as 600 seconds. Keep Supabase rate limits enabled. The 60-second resend countdown is a UI convenience. Only Supabase issues and validates codes, enforces expiry and establishes sessions.
+
+In Authentication → Emails → Templates, set the following message bodies. Back up any custom templates first. Changes apply across the Supabase project. Keep the double braces and the period before Token. Remove the old confirmation link if you want code-only emails.
+
+### Confirm signup
+```html
+<h2>Confirm your Replate account</h2>
+<p>Enter this code on the registration screen.</p>
+<p style="font-size:28px;letter-spacing:4px"><strong>{{ .Token }}</strong></p>
+<p>Never share this code. If you did not register, ignore this email.</p>
+```
+
+### Magic Link
+```html
+<h2>Sign in to Replate</h2>
+<p>Enter this code on the sign-in screen.</p>
+<p style="font-size:28px;letter-spacing:4px"><strong>{{ .Token }}</strong></p>
+<p>Never share this code. If you did not request it, ignore this email.</p>
+```
+
+### Reset Password
+```html
+<h2>Reset your Replate password</h2>
+<p>Enter this code on the recovery screen before choosing a new password.</p>
+<p style="font-size:28px;letter-spacing:4px"><strong>{{ .Token }}</strong></p>
+<p>Never share this code. If you did not request a reset, ignore this email.</p>
+```
+
+Configure custom SMTP for non-team recipients. Preserve the approved /login and /reset redirects for any remaining link-based templates. Test with a controlled inbox in staging. Register, confirm, sign out, sign in with an email code, sign out and reset the password. Check that only the newest code works, expired codes fail and successful recovery opens the password form. Passwordless login is restricted to existing accounts. Email OTP is an alternative login method, not a second factor.

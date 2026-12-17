@@ -106,3 +106,7 @@ Vercel reported READY for [the preview](https://plateloop-85zlitfq3-binay8392s-p
 - tests/statusTransition.test.ts
 - vercel.json
 - vitest.config.ts
+
+## Email OTP follow-up
+
+The expanded suite passed 64 Vitest tests and seven Chromium tests. The three OTP cases simulate Supabase Auth responses and check registration, existing-account passwordless sign-in and password recovery, including incomplete input, invalid or expired codes, resend timing, leading zeroes and session routing. Build and lint passed. Live email delivery and template configuration remain unverified. See [email configuration](DEPLOYMENT.md#six-digit-email-verification).

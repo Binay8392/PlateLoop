@@ -268,3 +268,17 @@
     display: block;
   }
 }
+.rescue .auth fieldset {
+  min-width: 0;
+}
+.rescue .auth button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.rescue .auth input.otp {
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  letter-spacing: 0.35em;
+  padding-left: 0.7em;
+}
