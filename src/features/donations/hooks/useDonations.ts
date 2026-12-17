@@ -8,7 +8,7 @@
  * Pattern: async state machine with loading/error/data states.
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { DonationService } from '../services/donationService';
 import type { FoodListing, ListingFilter, UpdateDonationInput } from '../types/donation';
@@ -38,8 +38,11 @@ export function useDonations(filter?: ListingFilter): UseDonationsState & UseDon
   const [error, setError] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
 
-  // Stable service reference based on repository (repository is a stable singleton)
-  const service = new DonationService(repository);
+  // Stable service reference memoized on repository
+  const service = useMemo(() => new DonationService(repository), [repository]);
+
+  // Stable filter string representation to prevent unnecessary effect triggers
+  const filterKey = useMemo(() => JSON.stringify(filter ?? {}), [filter]);
 
   useEffect(() => {
     let cancelled = false;
@@ -58,8 +61,10 @@ export function useDonations(filter?: ListingFilter): UseDonationsState & UseDon
         if (!cancelled) setIsLoading(false);
       });
 
-    return () => { cancelled = true; };
-  }, [refreshTick, JSON.stringify(filter)]); // eslint-disable-line react-hooks/exhaustive-deps
+    return () => {
+      cancelled = true;
+    };
+  }, [service, refreshTick, filterKey, filter]);
 
   const refresh = useCallback(() => setRefreshTick((t) => t + 1), []);
 
@@ -70,7 +75,7 @@ export function useDonations(filter?: ListingFilter): UseDonationsState & UseDon
       refresh();
       return listing;
     },
-    [user, refresh], // eslint-disable-line react-hooks/exhaustive-deps
+    [service, user, refresh],
   );
 
   const updateDonation = useCallback(
@@ -80,7 +85,7 @@ export function useDonations(filter?: ListingFilter): UseDonationsState & UseDon
       refresh();
       return listing;
     },
-    [user, refresh], // eslint-disable-line react-hooks/exhaustive-deps
+    [service, user, refresh],
   );
 
   const cancelDonation = useCallback(
@@ -89,7 +94,7 @@ export function useDonations(filter?: ListingFilter): UseDonationsState & UseDon
       await service.cancelDonation(id, user.id);
       refresh();
     },
-    [user, refresh], // eslint-disable-line react-hooks/exhaustive-deps
+    [service, user, refresh],
   );
 
   const acceptDonation = useCallback(
@@ -99,14 +104,14 @@ export function useDonations(filter?: ListingFilter): UseDonationsState & UseDon
       refresh();
       return listing;
     },
-    [user, refresh], // eslint-disable-line react-hooks/exhaustive-deps
+    [service, user, refresh],
   );
 
   const getMatches = useCallback(
     async (listing: FoodListing): Promise<RankedMatch[]> => {
       return service.getMatchesForListing(listing);
     },
-    [], // eslint-disable-line react-hooks/exhaustive-deps
+    [service],
   );
 
   return {
@@ -122,4 +127,3 @@ export function useDonations(filter?: ListingFilter): UseDonationsState & UseDon
     getMatches,
   };
 }
-

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { matchingEngine, rankRecipients } from '../src/features/matching/matchingEngine';
+import { rankRecipients } from '../src/features/matching/matchingEngine';
 import type { FoodListingForMatching, RecipientOrganization } from '../src/features/matching/types';
+
 
 const sampleListing: FoodListingForMatching = {
   id: 'listing-test-1',

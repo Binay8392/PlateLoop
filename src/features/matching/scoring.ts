@@ -13,15 +13,20 @@
 
 import type { FoodCategory, OrganizationType, StorageType } from './types';
 
-// ─── Weight constants (must sum to 1.0) ─────────────────────────────────────
+export const DISTANCE_WEIGHT = 0.30;
+export const CAPACITY_WEIGHT = 0.25;
+export const URGENCY_WEIGHT = 0.20;
+export const COMPATIBILITY_WEIGHT = 0.15;
+export const AVAILABILITY_WEIGHT = 0.10;
 
 export const SCORE_WEIGHTS = {
-  distance: 0.30,
-  capacity: 0.25,
-  urgency:  0.20,
-  compatibility: 0.15,
-  availability: 0.10,
+  distance: DISTANCE_WEIGHT,
+  capacity: CAPACITY_WEIGHT,
+  urgency:  URGENCY_WEIGHT,
+  compatibility: COMPATIBILITY_WEIGHT,
+  availability: AVAILABILITY_WEIGHT,
 } as const;
+
 
 // ─── 1. Distance Score ───────────────────────────────────────────────────────
 

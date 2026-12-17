@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { donationSchema, parseDonationForm } from '../src/features/donations/validation/donationSchema';
+import { parseDonationForm } from '../src/features/donations/validation/donationSchema';
 import { isValidTransition } from '../src/features/donations/types/donation';
+
 
 describe('Donation Validation & State Machine', () => {
   describe('Zod Form Validation (parseDonationForm)', () => {

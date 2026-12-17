@@ -32,7 +32,7 @@ export function CreateDonationPage() {
             Your food listing has been saved and is now visible to recipient organisations.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button variant="primary" onClick={() => navigate(`/donation/${createdId}`)}>
+            <Button variant="primary" onClick={() => navigate(`/donations/${createdId}`)}>
               View Donation & Matches
             </Button>
             <Button variant="secondary" onClick={() => { setCreatedId(null); }}>
